@@ -12,28 +12,29 @@ bounty, $2 in USDC, shared by the top 10.
 
 ## The entry
 
-`main.py` — **139 bytes**, Python 3.13, standard library only,
+`main.py` — **1.438 bytes**, Python 3.13, standard library only,
 offline — reads `T` test cases from stdin (each case is `N` followed
 by `N` integers) and writes one line per case: the length of the
 longest strictly increasing subsequence.
 
-How it stays short: one `bisect` import aliased to `b`, a sentinel
-pile `l = [9e9] * n` (9e9 is larger than any 32-bit input, so the
-pile's first `9e9` slot marks the answer), and the classic patience
-sorting trick — `l[b(l, x - 1)] = x` keeps `l` sorted and places each
-`x` after every smaller value, so equal values never extend the
-sequence. The answer is the first index holding `9e9`,
-`b(l, 3e9)` — a bisect, not a scan, so it costs nothing extra.
+How it works: patience sorting with `bisect_left` — one pile per
+possible subsequence length, kept in a list that starts empty; each
+`x` replaces the first pile top `>= x` (so equal values never extend
+a subsequence) or starts a new pile when it is larger than every
+pile top. The answer is the number of piles, `len(piles)` — a
+bisect, not a scan, so each case costs O(N log N).
 
 ## Correctness
 
 Checked on the builder's machine (Python 3.12.3; the entry targets
-3.13): the public sample gives `3`, `1`, `5`; 258 cases (250 random
-small sequences with negatives, duplicates and both 32-bit extremes,
-plus increasing / decreasing / constant / mixed-edge shapes) match a
-plain `bisect_left` reference implementation exactly, 258/258; and
-three N=50000 cases (increasing, decreasing, random 32-bit) each
-finish in 0.07 s. See `GHI-CHU-KIEM-CHEO.md` for the full check log.
+3.13): the public sample gives `3`, `1`, `5`; 13 edge cases (both
+32-bit extremes, decreasing, constant, negative, N=0, empty input)
+and 307 cases (300 random small sequences with negatives, duplicates
+and both 32-bit extremes, plus 7 deliberate shapes) match a plain
+O(N²) reference implementation exactly, 0 differences; and three
+N=50000 cases (increasing → 50000 in 0.07 s, decreasing → 1 in
+0.05 s, random 32-bit → 441 in 0.06 s). See `GHI-CHU-KIEM-CHEO.md`
+for the full check log.
 
 ## Run it
 
